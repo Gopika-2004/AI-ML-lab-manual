@@ -1,0 +1,42 @@
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Dataset
+X = np.array([1, 2, 3, 4, 5], dtype=float)
+y = np.array([2, 4, 6, 8, 10], dtype=float)
+
+# Initialize parameters
+m = 0
+c = 0
+learning_rate = 0.01
+epochs = 1000
+n = len(X)
+
+# Gradient Descent
+for i in range(epochs):
+    y_pred = m * X + c
+
+    dm = (-2/n) * np.sum(X * (y - y_pred))
+    dc = (-2/n) * np.sum(y - y_pred)
+
+    m = m - learning_rate * dm
+    c = c - learning_rate * dc
+
+# Prediction
+predictions = m * X + c
+
+# Evaluation
+mse = np.mean((y - predictions) ** 2)
+
+print("Slope:", round(m, 2))
+print("Intercept:", round(c, 2))
+print("Predictions:", predictions)
+print("Mean Squared Error:", round(mse, 4))
+
+plt.scatter(X, y, label="Actual")
+plt.plot(X, predictions, label="Predicted")
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.legend()
+plt.show()

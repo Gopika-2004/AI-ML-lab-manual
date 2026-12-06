@@ -1,0 +1,70 @@
+
+import pandas as pd
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Sample movie rating dataset
+data = {
+    'User': ['A', 'A', 'A', 'B', 'B', 'B',
+             'C', 'C', 'C', 'D', 'D'],
+    'Movie': ['Avatar', 'Titanic', 'Inception',
+              'Avatar', 'Titanic', 'Joker',
+              'Avatar', 'Inception', 'Joker',
+              'Titanic', 'Inception'],
+    'Rating': [5, 4, 5, 4, 5, 3,
+               5, 4, 4, 5, 3]
+}
+
+df = pd.DataFrame(data)
+
+# Create user-item matrix
+matrix = df.pivot_table(
+    index='User',
+    columns='Movie',
+    values='Rating'
+).fillna(0)
+
+print("User-Movie Rating Matrix:")
+print(matrix)
+
+# Calculate user similarity
+similarity = cosine_similarity(matrix)
+
+similarity_df = pd.DataFrame(
+    similarity,
+    index=matrix.index,
+    columns=matrix.index
+)
+
+# Select target user
+user = 'A'
+
+# Find similar users
+similar_users = similarity_df[user].drop(user)
+
+print("\nSimilar Users:")
+print(similar_users.sort_values(ascending=False))
+
+# Generate recommendations
+recommendations = {}
+
+for other_user in similar_users.index:
+    for movie in matrix.columns:
+        if matrix.loc[user, movie] == 0:
+            rating = matrix.loc[other_user, movie]
+
+            if rating > 0:
+                recommendations[movie] = max(
+                    recommendations.get(movie, 0),
+                    rating
+                )
+
+print("\nRecommended Movies:")
+if recommendations:
+    for movie, rating in sorted(
+        recommendations.items(),
+        key=lambda x: x[1],
+        reverse=True
+    ):
+        print(movie, "Rating:", rating)
+else:
+    print("No new recommendations available.")

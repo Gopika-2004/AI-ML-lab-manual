@@ -1,0 +1,67 @@
+
+import numpy as np
+
+# XOR dataset
+X = np.array([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1]
+])
+
+y = np.array([[0], [1], [1], [0]])
+
+# Activation function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+# Initialize weights and biases
+np.random.seed(42)
+
+w1 = np.random.uniform(-1, 1, (2, 4))
+w2 = np.random.uniform(-1, 1, (4, 1))
+
+b1 = np.zeros((1, 4))
+b2 = np.zeros((1, 1))
+
+learning_rate = 0.5
+
+# Training using Backpropagation
+for epoch in range(10000):
+
+    # Forward propagation
+    hidden = sigmoid(np.dot(X, w1) + b1)
+    output = sigmoid(np.dot(hidden, w2) + b2)
+
+    # Calculate error
+    error = y - output
+
+    # Backpropagation
+    d_output = error * sigmoid_derivative(output)
+
+    d_hidden = np.dot(d_output, w2.T)
+    d_hidden *= sigmoid_derivative(hidden)
+
+    # Update weights and biases
+    w2 += learning_rate * np.dot(hidden.T, d_output)
+    b2 += learning_rate * np.sum(d_output, axis=0)
+
+    w1 += learning_rate * np.dot(X.T, d_hidden)
+    b1 += learning_rate * np.sum(d_hidden, axis=0)
+
+# Final prediction
+print("Input\tPredicted Output")
+
+for i in range(len(X)):
+    hidden = sigmoid(np.dot(X[i], w1) + b1)
+    output = sigmoid(np.dot(hidden, w2) + b2)
+
+    prediction = int(output[0, 0] >= 0.5)
+
+    print(X[i], "\t", prediction)
+
+print("\nFinal Error:",
+      round(np.mean(error ** 2), 4))

@@ -1,0 +1,93 @@
+
+# Candidate-Elimination Algorithm
+
+# Training dataset
+data = [
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+]
+
+attributes = 6
+domains = [
+    ['Sunny', 'Rainy'],
+    ['Warm', 'Cold'],
+    ['Normal', 'High'],
+    ['Strong'],
+    ['Warm', 'Cool'],
+    ['Same', 'Change']
+]
+
+# Check whether hypothesis covers an example
+def covers(h, x):
+    return all(a == '?' or a == b for a, b in zip(h, x))
+
+# Check whether hypothesis h1 is more general than h2
+def more_general(h1, h2):
+    return all(a == '?' or a == b for a, b in zip(h1, h2))
+
+# Initial boundaries
+S = {('Ø',) * attributes}
+G = {('?',) * attributes}
+
+for example in data:
+    x = example[:attributes]
+    label = example[-1]
+
+    if label == 'Yes':
+        # Remove inconsistent hypotheses from G
+        G = {g for g in G if covers(g, x)}
+
+        new_S = set()
+
+        for s in S:
+            if not covers(s, x):
+                generalized = tuple(
+                    x[i] if s[i] == 'Ø'
+                    else '?' if s[i] != x[i]
+                    else s[i]
+                    for i in range(attributes)
+                )
+                new_S.add(generalized)
+            else:
+                new_S.add(s)
+
+        S = {
+            s for s in new_S
+            if any(more_general(g, s) for g in G)
+        }
+
+    else:
+        # Remove hypotheses that cover negative examples
+        S = {s for s in S if not covers(s, x)}
+
+        new_G = set()
+
+        for g in G:
+            if covers(g, x):
+                for i in range(attributes):
+                    if g[i] == '?':
+                        for value in domains[i]:
+                            if value != x[i]:
+                                specialized = list(g)
+                                specialized[i] = value
+                                specialized = tuple(specialized)
+
+                                if any(
+                                    more_general(specialized, s)
+                                    for s in S
+                                ):
+                                    new_G.add(specialized)
+            else:
+                new_G.add(g)
+
+        G = new_G
+
+print("Final Specific Boundary (S):")
+for s in S:
+    print(s)
+
+print("\nFinal General Boundary (G):")
+for g in G:
+    print(g)
